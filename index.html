@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RIGFORGE.IN — PC Hardware &amp; Gaming Gear Store</title>
+  <link rel="icon" href="/favicon.svg" />
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+
+<!-- RIGFORGE CINEMATIC INTRO -->
+<div id="intro-screen">
+  <video id="intro-video" autoplay muted playsinline preload="auto">
+    <source src="/videos/rigforge-intro.mp4" type="video/mp4">
+  </video>
+</div>
+
+<!-- FIXED SCROLL-ANIMATED BACKGROUND -->
+<video id="scroll-video" src="/hardware.mp4" muted playsinline preload="auto"></video>
+<canvas id="webgl"></canvas>
+
+<!-- HEADER -->
+<header class="app-header">
+  <div class="header-top">
+    <a href="#hero" class="brand">
+      RIGFORGE<span>.in</span>
+      <small>Plus ✦ Hardware</small>
+    </a>
+
+    <div class="search-box">
+      <input type="search" id="search-input"
+        placeholder="Search for Joysticks, 240Hz Monitors, RTX GPUs, RAM..."
+        autocomplete="off" />
+    </div>
+
+    <div class="header-actions" style="display:flex;align-items:center;gap:10px;">
+      <button id="settings-toggle" class="cart-pill" type="button" aria-label="Open Settings" aria-haspopup="dialog" aria-controls="settings-drawer" aria-expanded="false">
+        ⚙️ Settings
+      </button>
+
+      <button id="cart-toggle" class="cart-pill" aria-label="Open Cart">
+        🛒 Cart <span id="cart-count" class="badge-count">0</span>
+      </button>
+    </div>
+  </div>
+
+  <nav class="category-strip" id="category-strip">
+    <button class="cat-chip active" data-cat="all">⚡ All Deals</button>
+    <button class="cat-chip" data-cat="joysticks">🎮 Joysticks</button>
+    <button class="cat-chip" data-cat="monitors">🖥️ Monitors</button>
+    <button class="cat-chip" data-cat="peripherals">🖱️ Mice &amp; Headsets</button>
+    <button class="cat-chip" data-cat="internals">⚙️ PC Internal Parts</button>
+  </nav>
+</header>
+
+<!-- MAIN STORE -->
+<main>
+
+  <!-- HERO -->
+  <section id="hero" class="band hero-band">
+    <div class="floating-copy">
+      <span class="kicker">INDIA'S PC SETUP &amp; GAMING SUPERSTORE</span>
+      <h1>Every Gear. Every Internal Part.</h1>
+      <p>
+        From wireless Hall-effect joysticks and 240Hz monitors to RTX GPUs,
+        Ryzen CPUs, DDR5 RAM, and motherboards—delivered across India with GST invoice.
+      </p>
+
+      <div class="hero-actions">
+        <a href="#catalog" class="cta-primary">Shop Top Deals</a>
+        <a href="#internals-strip" class="cta-ghost">Explore PC Internals</a>
+        <button id="open-compatibility-checker" class="cta-ghost" type="button">
+          🧩 AI Compatibility Checker
+        </button>
+      </div>
+
+      <div class="inline-metrics">
+        <span><strong>4.8★</strong> Verified Buyer Rating</span>
+        <span>•</span>
+        <span><strong>Free</strong> Insured India Delivery</span>
+        <span>•</span>
+        <span><strong>No-Cost EMI</strong> &amp; UPI</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- PC INTERNALS -->
+  <section id="internals-strip" class="band internals-band">
+    <div class="floating-copy">
+      <span class="kicker">CORE ARCHITECTURE • PARTICLE BURST ZONE</span>
+      <h2>Build From the Silicon Up</h2>
+      <p>Genuine sealed internal components for custom gaming rigs and workstations.</p>
+    </div>
+
+    <div class="clean-spec-list">
+      <div class="spec-row" data-jump="internals">
+        <span class="spec-num">01</span>
+        <div>
+          <h3>Graphics Cards (GPUs)</h3>
+          <p>NVIDIA RTX 40-Series &amp; AMD Radeon RX • Triple-fan cooling</p>
+        </div>
+        <span class="spec-arrow">Browse →</span>
+      </div>
+
+      <div class="spec-row" data-jump="internals">
+        <span class="spec-num">02</span>
+        <div>
+          <h3>Processors &amp; Motherboards</h3>
+          <p>AMD Ryzen X3D, Intel Core i7/i9, B650E &amp; Z790 Wi-Fi boards</p>
+        </div>
+        <span class="spec-arrow">Browse →</span>
+      </div>
+
+      <div class="spec-row" data-jump="internals">
+        <span class="spec-num">03</span>
+        <div>
+          <h3>DDR5 RAM, Gen5 NVMe &amp; AIO Coolers</h3>
+          <p>6000MHz CL30 kits, 7,450MB/s M.2 SSDs &amp; ATX 3.0 Gold PSUs</p>
+        </div>
+        <span class="spec-arrow">Browse →</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRODUCT FEED -->
+  <section id="catalog" class="band catalog-band">
+    <div class="catalog-topbar">
+      <div>
+        <span class="kicker">BESTSELLERS IN INDIA</span>
+        <h2 id="catalog-title">All Hardware &amp; PC Components</h2>
+      </div>
+      <span id="result-count" class="result-count">10 items</span>
+    </div>
+    <div class="store-grid" id="product-grid"></div>
+  </section>
+
+</main>
+
+<!-- =========================================
+     RIGFORGE AI HARDWARE BUILDER
+========================================= -->
+
+<section id="hardware-checker-page" class="hardware-checker-page" data-lenis-prevent hidden>
+
+  <header class="hc-header">
+    <button id="hc-back" type="button">← BACK TO STORE</button>
+    <h1>RIGFORGE <span>/ AI BUILDER</span></h1>
+    <span class="hc-status">● SYSTEM ONLINE</span>
+  </header>
+
+  <div class="hc-workspace">
+
+    <!-- LEFT: CORE COMPONENTS -->
+    <aside class="hc-side hc-left">
+      <h2>CORE COMPONENTS</h2>
+
+      <div class="hc-part">
+        <div id="hc-preview-motherboard" class="hc-part-view"></div>
+        <label for="hc-motherboard">MOTHERBOARD</label>
+        <select id="hc-motherboard">
+          <option value="b650">MSI B650 Gaming Plus WiFi</option>
+          <option value="a620">A620 AM5 Motherboard</option>
+          <option value="b760">Intel B760 Motherboard</option>
+        </select>
+      </div>
+
+      <div class="hc-part">
+        <div id="hc-preview-cpu" class="hc-part-view"></div>
+        <label for="hc-cpu">PROCESSOR</label>
+        <select id="hc-cpu">
+          <option value="ryzen7800">AMD Ryzen 7 7800X3D</option>
+          <option value="ryzen7600">AMD Ryzen 5 7600</option>
+          <option value="i514600k">Intel Core i5-14600K</option>
+        </select>
+      </div>
+
+      <div class="hc-part">
+        <div id="hc-preview-ram" class="hc-part-view"></div>
+        <label for="hc-ram">MEMORY</label>
+        <select id="hc-ram">
+          <option value="ddr5">32GB DDR5</option>
+          <option value="ddr4">32GB DDR4</option>
+        </select>
+      </div>
+    </aside>
+
+    <!-- CENTER: 3D PC ASSEMBLY -->
+    <section class="hc-center">
+
+      <div class="hc-center-heading">
+        <span>RIGFORGE ENGINEERING SYSTEM</span>
+        <h2>BUILD WITHOUT LIMITS.</h2>
+        <p>Interactive 3D PC Assembly</p>
+      </div>
+
+      <div id="hardware-3d-view"></div>
+
+      <div class="hc-assembly-controls">
+        <button id="hc-assemble" type="button">ASSEMBLE PC</button>
+        <button id="hc-replay" type="button">REPLAY</button>
+      </div>
+
+    </section>
+
+    <!-- RIGHT: PERFORMANCE COMPONENTS -->
+    <aside class="hc-side hc-right">
+      <h2>PERFORMANCE COMPONENTS</h2>
+
+      <div class="hc-part">
+        <div id="hc-preview-gpu" class="hc-part-view"></div>
+        <label for="hc-gpu">GRAPHICS CARD</label>
+        <select id="hc-gpu">
+          <option value="rtx4070">NVIDIA RTX 4070 SUPER</option>
+          <option value="rtx4060">NVIDIA RTX 4060</option>
+        </select>
+      </div>
+
+      <div class="hc-part">
+        <div id="hc-preview-cooler" class="hc-part-view"></div>
+        <label>CPU COOLER</label>
+        <span class="hc-part-note">3D COOLING SYSTEM</span>
+      </div>
+
+      <div class="hc-part">
+        <div id="hc-preview-psu" class="hc-part-view"></div>
+        <label for="hc-psu">POWER SUPPLY</label>
+        <select id="hc-psu">
+          <option value="750w">750W 80+ Gold</option>
+          <option value="550w">550W 80+ Bronze</option>
+        </select>
+      </div>
+
+    </aside>
+
+    <!-- BOTTOM: COMPATIBILITY RESULTS -->
+    <section class="hc-bottom">
+
+      <button id="hc-check" type="button">
+        RUN COMPATIBILITY CHECK ↗
+      </button>
+
+      <div id="hc-results" aria-live="polite">
+        <span>AWAITING ANALYSIS</span>
+        <p>Select your components and run the checker.</p>
+      </div>
+
+    </section>
+
+  </div>
+</section>
+
+<!-- PRODUCT PAGE -->
+<section id="product-page" class="product-page" aria-label="Product details">
+
+  <div class="pp-world">
+    <div class="pp-product">
+      <div id="joystick-3d-view" class="pp-view"></div>
+    </div>
+  </div>
+
+  <div class="pp-top">
+    <button id="product-back" class="pp-back" type="button">← Back to store</button>
+    <button id="pp-cart" class="pp-cart" type="button" aria-label="Open cart">
+      🛒 Cart <b id="pp-cart-count">0</b>
+    </button>
+  </div>
+
+  <div class="pp-panels">
+
+    <section class="pp-left">
+      <span id="page-product-tag" class="pp-tag"></span>
+      <h1 id="page-product-name"></h1>
+      <p id="page-product-rating" class="pp-rating"></p>
+      <p id="page-product-description" class="pp-desc"></p>
+
+      <ul class="pp-trust">
+        <li>
+          <strong>Insured delivery</strong>
+          <span>Secure packaging across India</span>
+        </li>
+        <li>
+          <strong>Genuine hardware</strong>
+          <span>Authentic sealed products</span>
+        </li>
+        <li>
+          <strong>GST invoice</strong>
+          <span>Available with every order</span>
+        </li>
+      </ul>
+    </section>
+
+    <section class="pp-right">
+      <div class="pp-price">
+        <strong id="page-product-price"></strong>
+        <del id="page-product-mrp"></del>
+        <span id="page-product-discount"></span>
+      </div>
+
+      <p class="pp-note">Inclusive of all taxes</p>
+      <h2>Specifications</h2>
+      <ul id="page-product-specs" class="pp-specs"></ul>
+
+      <button id="page-buy-now" class="pp-btn pp-buy" type="button">Buy now</button>
+      <button id="page-add-cart" class="pp-btn pp-add" type="button">Add to cart</button>
+    </section>
+
+  </div>
+</section>
+
+<!-- CART DRAWER -->
+<div id="cart-backdrop" class="cart-backdrop"></div>
+
+<aside id="cart-drawer" class="cart-drawer" data-lenis-prevent>
+
+  <div class="cart-head">
+    <h3>My Cart (<span id="drawer-count">0</span>)</h3>
+    <button id="cart-close" class="close-btn" type="button">&times;</button>
+  </div>
+
+  <div id="cart-items" class="cart-body"></div>
+
+  <div class="cart-foot">
+    <div class="price-line">
+      <span>You Save</span>
+      <span id="cart-savings" class="savings-text">₹0</span>
+    </div>
+
+    <div class="price-line total">
+      <span>Total Amount</span>
+      <strong id="cart-total">₹0</strong>
+    </div>
+
+    <button id="checkout-btn" class="cta-primary full-btn" type="button">
+      Place Order (UPI / Card / COD)
+    </button>
+  </div>
+
+</aside>
+
+<!-- SETTINGS DRAWER -->
+<div id="settings-backdrop" class="settings-backdrop"></div>
+
+<aside id="settings-drawer" class="settings-drawer" role="dialog" aria-modal="true" aria-labelledby="settings-title" data-lenis-prevent>
+
+  <div class="settings-head">
+    <h3 id="settings-title">⚙️ Store &amp; Visual Settings</h3>
+    <button id="settings-close" class="close-btn" type="button" aria-label="Close Settings">&times;</button>
+  </div>
+
+  <div class="settings-body">
+    <div class="setting-group">
+      <div class="setting-info">
+        <strong>3D &amp; Background Motion</strong>
+        <small>Toggle scroll-driven 3D &amp; video effects</small>
+      </div>
+      <label class="rf-switch">
+        <input type="checkbox" id="setting-motion" checked />
+        <span class="rf-slider"></span>
+      </label>
+    </div>
+
+    <div class="setting-group">
+      <div class="setting-info">
+        <strong>Skip Cinematic Intro</strong>
+        <small>Bypass startup intro video on reload</small>
+      </div>
+      <label class="rf-switch">
+        <input type="checkbox" id="setting-skip-intro" />
+        <span class="rf-slider"></span>
+      </label>
+    </div>
+
+    <div class="setting-group">
+      <div class="setting-info">
+        <strong>Compact Product Cards</strong>
+        <small>Fit more hardware items per row</small>
+      </div>
+      <label class="rf-switch">
+        <input type="checkbox" id="setting-compact" />
+        <span class="rf-slider"></span>
+      </label>
+    </div>
+
+    <div class="setting-group">
+      <div class="setting-info">
+        <strong>Show Prices Inclusive of GST</strong>
+        <small>Highlight 18% GST breakdown badge</small>
+      </div>
+      <label class="rf-switch">
+        <input type="checkbox" id="setting-gst" checked />
+        <span class="rf-slider"></span>
+      </label>
+    </div>
+  </div>
+
+  <div class="settings-foot">
+    <button id="settings-reset" class="cta-ghost full-btn" type="button">
+      Reset Defaults
+    </button>
+    <button id="settings-done" class="cta-primary full-btn" type="button">
+      Save &amp; Close
+    </button>
+  </div>
+
+</aside>
+
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
