@@ -6,6 +6,7 @@
   <title>RIGFORGE.IN — PC Hardware &amp; Gaming Gear Store</title>
   <link rel="icon" href="/favicon.svg" />
   <link rel="stylesheet" href="/src/style.css" />
+  <link rel="stylesheet" href="/src/auth.css" />
 </head>
 <body>
 
@@ -34,10 +35,15 @@
         autocomplete="off" />
     </div>
 
-    <div class="header-actions" style="display:flex;align-items:center;gap:10px;">
-      <button id="settings-toggle" class="cart-pill" type="button" aria-label="Open Settings" aria-haspopup="dialog" aria-controls="settings-drawer" aria-expanded="false">
-        ⚙️ Settings
-      </button>
+  <div class="header-actions" style="display:flex;align-items:center;gap:10px;">
+
+  <button id="rf-logout" class="cart-pill" type="button" hidden>
+    Sign out
+  </button>
+
+  <button id="settings-toggle" class="cart-pill" type="button" aria-label="Open Settings" aria-haspopup="dialog" aria-controls="settings-drawer" aria-expanded="false">
+    ⚙️ Settings
+  </button>
 
       <button id="cart-toggle" class="cart-pill" aria-label="Open Cart">
         🛒 Cart <span id="cart-count" class="badge-count">0</span>
@@ -404,7 +410,92 @@
   </div>
 
 </aside>
+<!-- RIGFORGE AI CHAT -->
+<div id="rf-ai-widget" class="rf-ai-widget">
+  <button id="rf-ai-toggle" class="rf-ai-toggle" type="button">
+    <span class="rf-ai-orb">✦</span>
+    <span>RIGFORGE AI</span>
+  </button>
 
+  <section id="rf-ai-panel" class="rf-ai-panel" aria-label="RIGFORGE AI assistant" hidden>
+    <header class="rf-ai-head">
+      <div>
+        <strong>RIGFORGE AI</strong>
+        <small>Hardware assistant</small>
+      </div>
+      <button id="rf-ai-close" class="rf-ai-close" type="button">×</button>
+    </header>
+
+    <div id="rf-ai-messages" class="rf-ai-messages" aria-live="polite">
+      <div class="rf-ai-message rf-ai-bot">
+        Hey! Ask me about gaming hardware, product prices, or PC builds.
+      </div>
+    </div>
+
+    <form id="rf-ai-form" class="rf-ai-form">
+      <input id="rf-ai-input" type="text" placeholder="Ask RIGFORGE AI..." autocomplete="off" required>
+      <button type="submit">Send</button>
+    </form>
+  </section>
+</div>
+
+
+<!-- RIGFORGE AUTHENTICATION -->
+<section id="rf-auth-screen" class="rf-auth-screen" hidden>
+  <div class="rf-auth-card">
+    <a class="rf-auth-brand" href="#">
+      RIGFORGE<span>.in</span>
+      <small>PLUS ✦ HARDWARE</small>
+    </a>
+
+    <div class="rf-auth-heading">
+      <span class="rf-auth-kicker">WELCOME TO THE NEXT LEVEL</span>
+      <h1 id="rf-auth-title">Welcome back.</h1>
+      <p id="rf-auth-subtitle">Sign in to continue to your gaming world.</p>
+    </div>
+
+    <form id="rf-auth-form">
+      <label for="rf-auth-name" id="rf-name-label" hidden>Your name</label>
+      <input id="rf-auth-name" type="text" placeholder="Your name" autocomplete="name" hidden>
+
+      <label for="rf-auth-email">Email address</label>
+      <input id="rf-auth-email" type="email" placeholder="you@example.com" autocomplete="email" required>
+
+      <label for="rf-auth-password">Password</label>
+      <div class="rf-password-wrap">
+        <input id="rf-auth-password" type="password" placeholder="Enter your password" autocomplete="current-password" minlength="6" required>
+        <button id="rf-password-toggle" type="button">Show</button>
+      </div>
+
+      <button id="rf-auth-submit" class="rf-auth-primary" type="submit">
+        Sign in
+      </button>
+    </form>
+
+    <button id="rf-forgot-password" class="rf-auth-link" type="button">
+      Forgot password?
+    </button>
+
+    <div class="rf-auth-divider"><span>OR</span></div>
+
+    <button id="rf-google-login" class="rf-auth-google" type="button">
+      Continue with Google
+    </button>
+
+    <p id="rf-auth-message" class="rf-auth-message" aria-live="polite"></p>
+
+    <p class="rf-auth-switch">
+      <span id="rf-auth-switch-text">New to RIGFORGE?</span>
+      <button id="rf-auth-switch" type="button">Create account</button>
+    </p>
+
+    <p class="rf-auth-footer">POWER YOUR SETUP. BUILD YOUR WORLD.</p>
+  </div>
+</section>
+
+
+<script type="module" src="/src/auth.js"></script>
 <script type="module" src="/src/main.js"></script>
+
 </body>
 </html>

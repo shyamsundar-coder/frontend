@@ -1932,3 +1932,165 @@ html[data-rf-motion="off"] .pp-img {
 body:not(.rf-show-gst) .rf-gst-badge {
   display: none !important;
 }
+
+
+/* =========================================
+   RIGFORGE AI — FLOATING CHAT WIDGET
+========================================= */
+
+.rf-ai-widget {
+  position: fixed;
+  right: 26px;
+  bottom: 25px;
+  z-index: 999990;
+  font-family: inherit;
+}
+
+.rf-ai-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 18px;
+  border: 1px solid rgba(192, 140, 255, .65);
+  border-radius: 40px;
+  background: rgba(12, 7, 23, .88);
+  color: #fff;
+  font-weight: 800;
+  letter-spacing: 1px;
+  cursor: pointer;
+  backdrop-filter: blur(14px);
+  box-shadow: 0 0 24px rgba(145, 70, 255, .3);
+}
+
+.rf-ai-orb {
+  color: #d8b4fe;
+  font-size: 22px;
+}
+
+.rf-ai-panel {
+  position: absolute;
+  right: 0;
+  bottom: 65px;
+  width: min(360px, calc(100vw - 32px));
+  height: 460px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid rgba(192, 140, 255, .45);
+  border-radius: 18px;
+  background: rgba(10, 7, 19, .97);
+  box-shadow: 0 0 45px rgba(145, 70, 255, .25);
+  backdrop-filter: blur(20px);
+}
+
+.rf-ai-panel[hidden] {
+  display: none !important;
+}
+
+.rf-ai-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 17px;
+  border-bottom: 1px solid rgba(192, 140, 255, .2);
+}
+
+.rf-ai-head strong {
+  display: block;
+  color: #e9d5ff;
+  letter-spacing: 2px;
+}
+
+.rf-ai-head small {
+  color: #a78bca;
+  font-size: 11px;
+}
+
+.rf-ai-close {
+  background: transparent;
+  border: none;
+  color: #fff;
+  font-size: 25px;
+  cursor: pointer;
+}
+
+.rf-ai-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.rf-ai-message {
+  max-width: 88%;
+  padding: 11px 13px;
+  border-radius: 12px;
+  font-size: 13px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.rf-ai-bot {
+  align-self: flex-start;
+  color: #eee3ff;
+  background: rgba(139, 77, 255, .15);
+  border: 1px solid rgba(192, 140, 255, .2);
+}
+
+.rf-ai-user {
+  align-self: flex-end;
+  color: white;
+  background: rgba(145, 70, 255, .35);
+  border: 1px solid rgba(192, 140, 255, .35);
+}
+
+.rf-ai-form {
+  display: flex;
+  gap: 8px;
+  padding: 12px;
+  border-top: 1px solid rgba(192, 140, 255, .2);
+}
+
+.rf-ai-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 11px;
+  color: white;
+  background: rgba(255,255,255,.05);
+  border: 1px solid rgba(192, 140, 255, .3);
+  border-radius: 9px;
+  outline: none;
+}
+
+.rf-ai-form input::placeholder {
+  color: #a99ab9;
+}
+
+.rf-ai-form button {
+  padding: 0 15px;
+  color: #fff;
+  background: transparent;
+  border: 1px solid #a875ff;
+  border-radius: 9px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.rf-ai-form button:hover {
+  background: rgba(145, 70, 255, .2);
+}
+
+@media (max-width: 480px) {
+  .rf-ai-widget {
+    right: 14px;
+    bottom: 14px;
+  }
+
+  .rf-ai-panel {
+    right: -4px;
+    height: min(460px, 70dvh);
+  }
+}

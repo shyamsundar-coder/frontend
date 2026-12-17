@@ -1,9 +1,9 @@
+
 import * as THREE from 'three';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import './hardware-checker.js';
-
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -46,11 +46,11 @@ function applyRigforgeSettings(settings, { updateScroll = true } = {}) {
 
   const introEl = document.querySelector('#intro-screen');
   const introVid = document.querySelector('#intro-video');
+
   if (settings.skipIntro && introEl) {
     introEl.classList.add('intro-hidden');
-    if (introVid) {
-      introVid.pause();
-    }
+    if (introVid) introVid.pause();
+
     setTimeout(() => {
       if (introEl.classList.contains('intro-hidden')) {
         introEl.style.display = 'none';
@@ -59,35 +59,32 @@ function applyRigforgeSettings(settings, { updateScroll = true } = {}) {
   }
 
   if (!settings.motion) {
-    if (typeof video !== 'undefined' && video) {
-      video.pause();
-    }
-    if (typeof renderer !== 'undefined' && renderer) {
-      renderer.render(scene, camera);
-    }
-  } else if (updateScroll && typeof ScrollTrigger !== 'undefined') {
+    if (video) video.pause();
+    if (renderer) renderer.render(scene, camera);
+  } else if (updateScroll) {
     ScrollTrigger.refresh();
   }
 
   window.dispatchEvent(
-    new CustomEvent('rigforge:settings-change', { detail: { ...settings } })
+    new CustomEvent('rigforge:settings-change', {
+      detail: { ...settings },
+    })
   );
 }
 
-applyRigforgeSettings(rigforgeSettings, { updateScroll: false });
-
 // ==========================================
-// 0B. DISMISS INTRO VIDEO SO HOMEPAGE SHOWS
+// 0B. DISMISS INTRO VIDEO
 // ==========================================
 function hideIntroScreen() {
   const introEl = document.querySelector('#intro-screen');
   const introVid = document.querySelector('#intro-video');
+
   if (!introEl) return;
 
   introEl.classList.add('intro-hidden');
-  if (introVid) {
-    introVid.pause();
-  }
+
+  if (introVid) introVid.pause();
+
   setTimeout(() => {
     if (introEl.classList.contains('intro-hidden')) {
       introEl.style.display = 'none';
@@ -105,7 +102,6 @@ if (rigforgeSettings.skipIntro) {
   introVideoEl.addEventListener('error', hideIntroScreen, { once: true });
   introScreenEl?.addEventListener('click', hideIntroScreen, { once: true });
 
-  // Safety fallback in case 'ended' doesn't fire (adjust ms to your video length + 1s)
   setTimeout(hideIntroScreen, 7000);
 } else {
   hideIntroScreen();
@@ -124,11 +120,13 @@ lenis.on('scroll', ScrollTrigger.update);
 gsap.ticker.add((time) => {
   lenis.raf(time * 1000);
 });
+
 gsap.ticker.lagSmoothing(0);
 
 document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
   anchor.addEventListener('click', (e) => {
     const targetId = anchor.getAttribute('href');
+
     if (targetId && targetId.length > 1) {
       e.preventDefault();
       lenis.scrollTo(targetId);
@@ -148,6 +146,7 @@ const camera = new THREE.PerspectiveCamera(
   0.1,
   100
 );
+
 camera.position.set(0, 0, 6);
 
 const renderer = new THREE.WebGLRenderer({
@@ -156,6 +155,7 @@ const renderer = new THREE.WebGLRenderer({
   alpha: true,
   powerPreference: 'high-performance',
 });
+
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
 
@@ -171,34 +171,45 @@ const cyan = new THREE.Color(0x38bdf8);
 
 for (let i = 0; i < particleCount; i++) {
   const i3 = i * 3;
+
   positions[i3] = (Math.random() - 0.5) * 12;
   positions[i3 + 1] = (Math.random() - 0.5) * 8;
   positions[i3 + 2] = (Math.random() - 0.5) * 6;
 
   const col = purple.clone().lerp(cyan, Math.random());
+
   colors[i3] = col.r;
   colors[i3 + 1] = col.g;
   colors[i3 + 2] = col.b;
 }
 
 const particleGeometry = new THREE.BufferGeometry();
+
 particleGeometry.setAttribute(
   'position',
   new THREE.BufferAttribute(positions, 3)
 );
-particleGeometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+particleGeometry.setAttribute(
+  'color',
+  new THREE.BufferAttribute(colors, 3)
+);
 
 function makeGlowTexture() {
   const c = document.createElement('canvas');
   c.width = 32;
   c.height = 32;
+
   const ctx = c.getContext('2d');
   const grad = ctx.createRadialGradient(16, 16, 0, 16, 16, 16);
+
   grad.addColorStop(0, 'rgba(255, 255, 255, 1)');
   grad.addColorStop(0.4, 'rgba(216, 180, 254, 0.85)');
   grad.addColorStop(1, 'rgba(168, 85, 247, 0)');
+
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 32, 32);
+
   return new THREE.CanvasTexture(c);
 }
 
@@ -218,11 +229,9 @@ const particleMaterial = new THREE.PointsMaterial({
 const particles = new THREE.Points(particleGeometry, particleMaterial);
 scene.add(particles);
 
-
 // ==========================================
 // 4. IMPROVED SCROLL-SCRUBBED VIDEO
 // ==========================================
-
 const video = document.querySelector('#scroll-video');
 
 const videoState = { progress: 0 };
@@ -230,12 +239,14 @@ const videoState = { progress: 0 };
 let isVideoSeeking = false;
 let pendingVideoTime = null;
 let seekTimer = null;
+let lastVideoUpdate = 0;
 
 function updateScrollVideo() {
   if (!rigforgeSettings.motion) return;
   if (!video || video.readyState < 2) return;
 
   const duration = video.duration;
+
   if (!Number.isFinite(duration) || duration <= 0) return;
 
   pendingVideoTime = Math.max(
@@ -270,8 +281,6 @@ function processVideoSeek() {
 
   video.currentTime = target;
 }
-
-let lastVideoUpdate = 0;
 
 if (video) {
   video.addEventListener('seeked', () => {
@@ -308,8 +317,11 @@ if (video) {
   }
 }
 
+// APPLY SAVED SETTINGS AFTER VIDEO AND THREE.JS INITIALIZATION
+applyRigforgeSettings(rigforgeSettings, { updateScroll: false });
+
 // ==========================================
-// 5. EXPAND & GLOW BRIGHTER ON INTERNALS SECTION
+// 5. EXPAND & GLOW BRIGHTER ON INTERNALS
 // ==========================================
 const burst = { amount: 0 };
 const internalsSection = document.querySelector('#internals-strip');
@@ -393,10 +405,9 @@ ScrollTrigger.batch('.product-card', {
   },
 });
 
- // ==========================================
- // CINEMATIC PARALLAX MOVEMENT
- // ==========================================
-
+// ==========================================
+// CINEMATIC PARALLAX MOVEMENT
+// ==========================================
 gsap.utils.toArray('.band').forEach((section) => {
   const content = section.querySelector('.floating-copy');
 
@@ -414,14 +425,13 @@ gsap.utils.toArray('.band').forEach((section) => {
   });
 });
 
-/* ==========================================
-   INTERACTIVE 3D MOUSE TILT
-========================================== */
-
+// ==========================================
+// INTERACTIVE 3D MOUSE TILT
+// ==========================================
 document.addEventListener('pointermove', (event) => {
   if (!rigforgeSettings.motion) return;
-  const card = event.target.closest('.item-tile');
 
+  const card = event.target.closest('.item-tile');
   if (!card) return;
 
   const rect = card.getBoundingClientRect();
@@ -455,8 +465,9 @@ document.addEventListener('pointerout', (event) => {
   });
 });
 
-/* RIGFORGE NEON CURSOR - FIXED */
-
+// ==========================================
+// RIGFORGE NEON CURSOR
+// ==========================================
 const cursorGlow = document.createElement('div');
 cursorGlow.className = 'cursor-glow';
 document.body.appendChild(cursorGlow);
@@ -477,6 +488,7 @@ if (window.matchMedia('(pointer: fine)').matches) {
       gsap.to(cursorGlow, { opacity: 0, duration: 0.15 });
       return;
     }
+
     moveGlowX(event.clientX);
     moveGlowY(event.clientY);
 
@@ -494,6 +506,7 @@ if (window.matchMedia('(pointer: fine)').matches) {
 // ==========================================
 // 6. CATALOG, SPECS MODAL & TRANSACTION ENGINE
 // ==========================================
+
 const makeFallbackImg = (label) =>
   'data:image/svg+xml;utf8,' +
   encodeURIComponent(
@@ -503,7 +516,7 @@ const makeFallbackImg = (label) =>
     </svg>`
   );
 
-const products = [
+let products = [
   {
     id: 'joy-01',
     cat: 'joysticks',
@@ -520,7 +533,7 @@ const products = [
     price: 4499,
     mrp: 6999,
     rating: '4.7',
-    img:'/images/joy-01.jpg',
+    img: '/images/joy-01.jpg',
     fallback: '/images/joy-01.jpg'
   },
   {
@@ -539,7 +552,7 @@ const products = [
     price: 8999,
     mrp: 12499,
     rating: '4.6',
-    img:'/images/joy-02.jpg',
+    img: '/images/joy-02.jpg',
     fallback: '/images/joy-02.jpg'
   },
   {
@@ -558,7 +571,7 @@ const products = [
     price: 24999,
     mrp: 34999,
     rating: '4.8',
-    img:'/images/mon-03.jpg',
+    img: '/images/mon-03.jpg',
     fallback: '/images/mon-03.jpg'
   },
   {
@@ -577,7 +590,7 @@ const products = [
     price: 6999,
     mrp: 9999,
     rating: '4.7',
-   img:'/images/mou-01.jpg',
+    img: '/images/mou-01.jpg',
     fallback: '/images/mou-01.jpg'
   },
   {
@@ -596,7 +609,7 @@ const products = [
     price: 7999,
     mrp: 11499,
     rating: '4.6',
-    img:'/images/head-01.jpg',
+    img: '/images/head-01.jpg',
     fallback: '/images/head-01.jpg'
   },
   {
@@ -615,7 +628,7 @@ const products = [
     price: 4099,
     mrp: 7999,
     rating: '4.7',
-    img:'/images/key-01.jpg',
+    img: '/images/key-01.jpg',
     fallback: '/images/key-01.jpg'
   },
   {
@@ -634,10 +647,9 @@ const products = [
     price: 7390,
     mrp: 10500,
     rating: '4.8',
-    img:'/images/key-02.jpg',
+    img: '/images/key-02.jpg',
     fallback: '/images/key-02.jpg'
   },
-  
   {
     id: 'key-03',
     cat: 'peripherals',
@@ -654,7 +666,7 @@ const products = [
     price: 6495,
     mrp: 8999,
     rating: '4.6',
-   img:'/images/key-03.jpg',
+    img: '/images/key-03.jpg',
     fallback: '/images/key-03.jpg'
   },
   {
@@ -673,7 +685,7 @@ const products = [
     price: 57999,
     mrp: 68500,
     rating: '4.9',
-   img:'/images/gpu-01.jpg',
+    img: '/images/gpu-01.jpg',
     fallback: '/images/gpu-01.jpg'
   },
   {
@@ -692,10 +704,9 @@ const products = [
     price: 35999,
     mrp: 44999,
     rating: '4.9',
-    img:'/images/AMD-01.jpg',
+    img: '/images/AMD-01.jpg',
     fallback: '/images/AMD-01.jpg'
   },
-  
   {
     id: 'ram-01',
     cat: 'internals',
@@ -712,7 +723,7 @@ const products = [
     price: 10299,
     mrp: 14500,
     rating: '4.8',
-   img:'/images/rgb-01.jpg',
+    img: '/images/rgb-01.jpg',
     fallback: '/images/rgb-01.jpg'
   },
   {
@@ -731,7 +742,7 @@ const products = [
     price: 12499,
     mrp: 17999,
     rating: '4.8',
-   img:'/images/tb-01.jpg',
+    img: '/images/tb-01.jpg',
     fallback: '/images/tb-01.jpg'
   },
   {
@@ -750,7 +761,7 @@ const products = [
     price: 20999,
     mrp: 26999,
     rating: '4.7',
-     img:'/images/mb-01.jpg',
+    img: '/images/mb-01.jpg',
     fallback: '/images/mb-01.jpg'
   },
   {
@@ -769,7 +780,7 @@ const products = [
     price: 7710,
     mrp: 9769,
     rating: '4.7',
-   img:'/images/t-01.jpg',
+    img: '/images/t-01.jpg',
     fallback: '/images/t-01.jpg'
   },
   {
@@ -788,7 +799,7 @@ const products = [
     price: 10700,
     mrp: 17999,
     rating: '4.8',
-   img:'/images/t-02.jpg',
+    img: '/images/t-02.jpg',
     fallback: '/images/t-02.jpg'
   },
   {
@@ -807,7 +818,7 @@ const products = [
     price: 10800,
     mrp: 20599,
     rating: '4.9',
-  img:'/images/aio-01.jpg',
+    img: '/images/aio-01.jpg',
     fallback: '/images/aio-01.jpg'
   },
   {
@@ -826,7 +837,7 @@ const products = [
     price: 15440,
     mrp: 26999,
     rating: '4.9',
-    img:'/images/rm-01.jpg',
+    img: '/images/rm-01.jpg',
     fallback: '/images/rm-01.jpg'
   },
   {
@@ -845,11 +856,13 @@ const products = [
     price: 14299,
     mrp: 18999,
     rating: '4.7',
-     img:'/images/rm-01.jpg',
+    img: '/images/rm-01.jpg',
     fallback: '/images/rm-01.jpg'
-      }
-    ];
-const formatINR = (num) => '₹' + Math.round(num).toLocaleString('en-IN');
+  }
+];
+
+const formatINR = (num) =>
+  '₹' + Math.round(Number(num) || 0).toLocaleString('en-IN');
 
 let activeCategory = 'all';
 let searchTerm = '';
@@ -859,6 +872,8 @@ let activePageProductId = null;
 let verifiedPincode = '';
 let verifiedGstin = '';
 let refreshTimer = null;
+
+// IMPORTANT: Cart is declared only once in this file.
 const cart = new Map();
 
 const productGrid = document.querySelector('#product-grid');
@@ -866,7 +881,10 @@ const resultCount = document.querySelector('#result-count');
 const catalogTitle = document.querySelector('#catalog-title');
 const searchInput = document.querySelector('#search-input');
 const catChips = document.querySelectorAll('.cat-chip');
+
+// ==========================================
 // FULL PRODUCT PAGE ELEMENTS
+// ==========================================
 const productPage = document.querySelector('#product-page');
 const productBack = document.querySelector('#product-back');
 
@@ -884,95 +902,102 @@ const pageProductSpecs = document.querySelector('#page-product-specs');
 const pageAddCart = document.querySelector('#page-add-cart');
 const pageBuyNow = document.querySelector('#page-buy-now');
 
-
+// ==========================================
 // OPEN FULL PRODUCT PAGE
-
+// ==========================================
 function openProductPage(productId) {
-  const product = products.find(p => p.id === productId);
+  const product = products.find((p) => p.id === productId);
   if (!product) return;
 
   activePageProductId = product.id;
 
-  const money = value =>
+  const money = (value) =>
     new Intl.NumberFormat('en-IN', {
       style: 'currency',
       currency: 'INR',
-      maximumFractionDigits: 0
+      maximumFractionDigits: 0,
     }).format(value);
 
-  // Update product information
-  pageProductTag.textContent = product.tag || '';
-  pageProductName.textContent = product.name;
-  pageProductRating.textContent = `⭐ ${product.rating || 'N/A'} Rating`;
-  pageProductDescription.textContent = product.spec || '';
+  if (pageProductTag) pageProductTag.textContent = product.tag || '';
+  if (pageProductName) pageProductName.textContent = product.name;
+  if (pageProductRating) {
+    pageProductRating.textContent = `⭐ ${product.rating || 'N/A'} Rating`;
+  }
+  if (pageProductDescription) {
+    pageProductDescription.textContent = product.spec || '';
+  }
 
-  pageProductPrice.textContent = money(product.price);
-  pageProductMrp.textContent = money(product.mrp);
+  if (pageProductPrice) pageProductPrice.textContent = money(product.price);
+  if (pageProductMrp) pageProductMrp.textContent = money(product.mrp);
 
-  const discount = product.mrp > product.price
-    ? Math.round((1 - product.price / product.mrp) * 100)
-    : 0;
+  const discount =
+    product.mrp > product.price
+      ? Math.round((1 - product.price / product.mrp) * 100)
+      : 0;
 
-  pageProductDiscount.textContent = discount
-    ? `${discount}% OFF`
-    : '';
+  if (pageProductDiscount) {
+    pageProductDiscount.textContent = discount ? `${discount}% OFF` : '';
+  }
 
-  pageProductSpecs.innerHTML = '';
+  if (pageProductSpecs) {
+    pageProductSpecs.innerHTML = '';
 
-  (product.fullSpecs || [product.spec]).forEach(spec => {
-    const li = document.createElement('li');
-    li.textContent = spec;
-    pageProductSpecs.appendChild(li);
-  });
+    (product.fullSpecs || [product.spec]).forEach((spec) => {
+      const li = document.createElement('li');
+      li.textContent = spec;
+      pageProductSpecs.appendChild(li);
+    });
+  }
 
-  // Show product page
-  productPage.classList.add('open');
+  productPage?.classList.add('open');
   document.body.classList.add('product-view-active');
 
-
   const display = document.querySelector('#joystick-3d-view');
-
   if (!display) return;
 
   display.innerHTML = '';
   display.classList.remove('has-img');
 
-  
-requestAnimationFrame(() => {
-  if (!productPage.classList.contains('open')) return;
+  requestAnimationFrame(() => {
+    if (!productPage?.classList.contains('open')) return;
 
-  // All products use normal product images
-  const img = document.createElement('img');
+    const img = document.createElement('img');
 
-  img.className = 'pp-img';
-  img.alt = product.name;
+    img.className = 'pp-img';
+    img.alt = product.name;
 
-  display.classList.add('has-img');
+    display.classList.add('has-img');
 
-  img.src = product.img || product.fallback || '';
+    img.src = product.img || product.fallback || '';
 
-  img.onerror = () => {
-    img.onerror = null;
-    img.src = product.fallback || '';
-  };
+    img.onerror = () => {
+      img.onerror = null;
+      if (product.fallback) img.src = product.fallback;
+    };
 
-  display.appendChild(img);
-});
+    display.appendChild(img);
+  });
 
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
+// ==========================================
 // BACK TO PRODUCTS
+// ==========================================
 function closeProductPage() {
-  productPage.classList.remove('open');
+  productPage?.classList.remove('open');
   document.body.classList.remove('product-view-active');
 
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 productBack?.addEventListener('click', closeProductPage);
-document.querySelector('#pp-cart')?.addEventListener('click', () => openCart());
+
+// ==========================================
 // PRODUCT PAGE PURCHASE BUTTONS
+// ==========================================
+document.querySelector('#pp-cart')?.addEventListener('click', openCart);
+
 pageAddCart?.addEventListener('click', () => {
   if (!activePageProductId) return;
   addProductToCart(activePageProductId);
@@ -980,43 +1005,112 @@ pageAddCart?.addEventListener('click', () => {
 
 pageBuyNow?.addEventListener('click', () => {
   if (!activePageProductId) return;
+
   addProductToCart(activePageProductId);
+  openCart();
 });
 
+// ==========================================
+// SCROLLTRIGGER REFRESH
+// ==========================================
 function scheduleScrollTriggerRefresh() {
   clearTimeout(refreshTimer);
+
   refreshTimer = setTimeout(() => {
     ScrollTrigger.refresh();
   }, 150);
 }
 
+// ==========================================
+// BACKEND PRODUCT API
+// ==========================================
+const API_BASE_URL = 'http://localhost:5000';
+
+async function loadProductsFromBackend() {
+  try {
+    const response = await fetch(`${API_BASE_URL}/api/products`);
+
+    if (!response.ok) {
+      throw new Error(`Products API returned ${response.status}`);
+    }
+
+    const data = await response.json();
+
+    if (!data.success || !Array.isArray(data.products)) {
+      throw new Error('Invalid product API response');
+    }
+
+    const backendProducts = data.products.map((p) => ({
+      id: p.id,
+      cat: p.category,
+      tag: p.tag || p.category,
+      name: p.name,
+      spec: p.description || '',
+      fullSpecs: p.specifications || [],
+      price: Number(p.price),
+      mrp: Number(p.mrp),
+      rating: String(p.rating || ''),
+      img: p.image || '',
+      fallback: p.fallbackImage || p.image || ''
+    }));
+
+    products.splice(0, products.length, ...backendProducts);
+
+    console.log(
+      `[RIGFORGE] Loaded ${products.length} products from backend`
+    );
+
+    renderCatalog();
+    renderCart();
+  } catch (error) {
+    console.error('[RIGFORGE] Backend product loading failed:', error);
+    console.warn(
+      '[RIGFORGE] Keeping the existing local product catalogue.'
+    );
+  }
+}
+
+// ==========================================
+// RENDER PRODUCT CATALOGUE
+// ==========================================
 function renderCatalog() {
   if (!productGrid) return;
 
   const filtered = products.filter((p) => {
-    const matchesCat = activeCategory === 'all' || p.cat === activeCategory;
+    const matchesCat =
+      activeCategory === 'all' || p.cat === activeCategory;
+
     const q = searchTerm.trim().toLowerCase();
+
     const matchesQuery =
       !q ||
-      p.name.toLowerCase().includes(q) ||
-      p.spec.toLowerCase().includes(q) ||
-      p.tag.toLowerCase().includes(q);
+      (p.name || '').toLowerCase().includes(q) ||
+      (p.spec || '').toLowerCase().includes(q) ||
+      (p.tag || '').toLowerCase().includes(q);
+
     return matchesCat && matchesQuery;
   });
 
   if (resultCount) {
-    resultCount.textContent = `${filtered.length} item${filtered.length === 1 ? '' : 's'}`;
+    resultCount.textContent =
+      `${filtered.length} item${filtered.length === 1 ? '' : 's'}`;
   }
 
   if (filtered.length === 0) {
-    productGrid.innerHTML = `<p>No matching hardware found. Try another keyword.</p>`;
+    productGrid.innerHTML =
+      '<p>No matching hardware found. Try another keyword.</p>';
+
     scheduleScrollTriggerRefresh();
     return;
   }
 
   productGrid.innerHTML = filtered
     .map((p) => {
-      const discount = Math.round(((p.mrp - p.price) / p.mrp) * 100);
+      const discount =
+        p.mrp > 0
+          ? Math.round(((p.mrp - p.price) / p.mrp) * 100)
+          : 0;
+
       return `
       <article class="item-tile">
         <div class="item-main item-clickable" data-open-spec="${p.id}">
@@ -1027,11 +1121,13 @@ function renderCatalog() {
             loading="lazy"
             onerror="this.onerror=null;this.src='${p.fallback}';"
           />
+
           <div class="item-copy">
             <div class="tile-top">
               <span class="cat-label">${p.tag}</span>
               <span class="rating-pill">${p.rating} ★</span>
             </div>
+
             <h3>${p.name}</h3>
             <p class="item-spec">${p.spec}</p>
           </div>
@@ -1043,11 +1139,24 @@ function renderCatalog() {
             <span class="mrp-price">${formatINR(p.mrp)}</span>
             <span class="off-tag">${discount}% off</span>
           </div>
-          <p class="delivery-note">Free delivery • <span class="rf-gst-badge">GST Invoice available</span></p>
+
+          <p class="delivery-note">
+            Free delivery •
+            <span class="rf-gst-badge">GST Invoice available</span>
+          </p>
+
           <div class="tile-actions">
-            <button class="btn-cart" data-id="${p.id}" data-mode="cart">Add to Cart</button>
-            <button class="btn-buy" data-id="${p.id}" data-mode="buy">Buy Now</button>
-            <button class="btn-cart" data-open-spec="${p.id}">Specs</button>
+            <button class="btn-cart" data-id="${p.id}" data-mode="cart">
+              Add to Cart
+            </button>
+
+            <button class="btn-buy" data-id="${p.id}" data-mode="buy">
+              Buy Now
+            </button>
+
+            <button class="btn-cart" data-open-spec="${p.id}">
+              Specs
+            </button>
           </div>
         </div>
       </article>
@@ -1058,93 +1167,134 @@ function renderCatalog() {
   scheduleScrollTriggerRefresh();
 }
 
+// ==========================================
+// CATEGORY FILTERS
+// ==========================================
 catChips.forEach((chip) => {
   chip.addEventListener('click', () => {
     catChips.forEach((c) => c.classList.remove('active'));
+
     chip.classList.add('active');
     activeCategory = chip.dataset.cat;
+
     if (catalogTitle) {
       catalogTitle.textContent =
         activeCategory === 'all'
           ? 'All Hardware & PC Components'
           : chip.textContent.replace(/^[^\w]+/, '');
     }
+
     renderCatalog();
     lenis.scrollTo('#catalog');
   });
 });
 
+// ==========================================
+// CATEGORY SHORTCUTS
+// ==========================================
 document.querySelectorAll('.spec-row').forEach((row) => {
   row.addEventListener('click', () => {
     const targetCat = row.dataset.jump;
-    const chip = document.querySelector(`.cat-chip[data-cat="${targetCat}"]`);
+
+    const chip = document.querySelector(
+      `.cat-chip[data-cat="${targetCat}"]`
+    );
+
     if (chip) chip.click();
   });
 });
 
+// ==========================================
+// SEARCH
+// ==========================================
 searchInput?.addEventListener('input', (e) => {
   searchTerm = e.target.value;
   renderCatalog();
 });
 
+// ==========================================
+// PRODUCT GRID CLICK HANDLER
+// ==========================================
 productGrid?.addEventListener('click', (e) => {
   const actionBtn = e.target.closest('[data-id]');
+
   if (actionBtn) {
     const prodId = actionBtn.dataset.id;
     const mode = actionBtn.dataset.mode;
-    if (typeof addProductToCart === 'function') {
-      addProductToCart(prodId);
-    }
-    if (mode === 'buy' && typeof openCart === 'function') {
+
+    addProductToCart(prodId);
+
+    if (mode === 'buy') {
       openCart();
     }
+
     return;
   }
 
-  const cardTarget = e.target.closest('.item-main, [data-open-spec]');
+  const cardTarget = e.target.closest(
+    '.item-main, [data-open-spec]'
+  );
+
   if (cardTarget) {
     const prodId =
       cardTarget.dataset.openSpec ||
       cardTarget.closest('[data-open-spec]')?.dataset.openSpec;
-    if (prodId) {
-      openProductPage(prodId);
-    }
+
+    if (prodId) openProductPage(prodId);
   }
 });
 
-// Product Quick-View Modal + Exploded View + Spec/GST Switcher
+// ==========================================
+// PRODUCT QUICK-VIEW MODAL
+// ==========================================
 const specModal = document.querySelector('#spec-modal');
 const specBackdrop = document.querySelector('#spec-backdrop');
+
 const specTag = document.querySelector('#spec-tag');
 const specImg = document.querySelector('#spec-img');
 const specRating = document.querySelector('#spec-rating');
 const specTitle = document.querySelector('#spec-title');
 const specSummary = document.querySelector('#spec-summary');
 const specList = document.querySelector('#spec-list');
+
 const specMrp = document.querySelector('#spec-mrp');
 const specPrice = document.querySelector('#spec-price');
 const specBase = document.querySelector('#spec-base');
 const specGst = document.querySelector('#spec-gst');
 const specSavings = document.querySelector('#spec-savings');
+
 const specVisualStage = document.querySelector('#spec-visual-stage');
 const toggleExplodedBtn = document.querySelector('#toggle-exploded-btn');
+
 const specTabButtons = document.querySelectorAll('[data-spec-tab]');
 const specPricingBox = document.querySelector('#spec-pricing-box');
 
 function setExplodedState(exploded) {
   if (!specVisualStage || !toggleExplodedBtn) return;
-  specVisualStage.classList.toggle('is-exploded', Boolean(exploded));
-  toggleExplodedBtn.textContent = exploded ? 'Assembled View' : 'Exploded View';
+
+  specVisualStage.classList.toggle(
+    'is-exploded',
+    Boolean(exploded)
+  );
+
+  toggleExplodedBtn.textContent =
+    exploded ? 'Assembled View' : 'Exploded View';
 }
 
 function setSpecTab(tabName) {
   const showGstOnly = tabName === 'gst';
+
   specTabButtons.forEach((btn) => {
-    btn.classList.toggle('active', btn.dataset.specTab === tabName);
+    btn.classList.toggle(
+      'active',
+      btn.dataset.specTab === tabName
+    );
   });
+
   if (specList) {
     specList.style.display = showGstOnly ? 'none' : '';
   }
+
   if (specPricingBox) {
     specPricingBox.style.display = '';
   }
@@ -1163,6 +1313,7 @@ specTabButtons.forEach((btn) => {
 
 function openSpecModal(productId) {
   const product = products.find((p) => p.id === productId);
+
   if (!product || !specModal) return;
 
   activeModalProductId = product.id;
@@ -1172,21 +1323,31 @@ function openSpecModal(productId) {
   const savings = Math.max(0, product.mrp - product.price);
 
   if (specTag) specTag.textContent = product.tag;
+
   if (specImg) {
     specImg.src = product.img;
     specImg.alt = product.name;
+
     specImg.onerror = () => {
       specImg.onerror = null;
       specImg.src = product.fallback;
     };
   }
+
   if (specRating) specRating.textContent = `${product.rating} ★`;
   if (specTitle) specTitle.textContent = product.name;
   if (specSummary) specSummary.textContent = product.spec;
 
   if (specList) {
     const points = product.fullSpecs || [product.spec];
-    specList.innerHTML = points.map((pt) => `<li>${pt}</li>`).join('');
+
+    specList.innerHTML = '';
+
+    points.forEach((point) => {
+      const li = document.createElement('li');
+      li.textContent = point;
+      specList.appendChild(li);
+    });
   }
 
   if (specMrp) specMrp.textContent = formatINR(product.mrp);
@@ -1200,22 +1361,42 @@ function openSpecModal(productId) {
 
   specModal.classList.add('open');
   specBackdrop?.classList.add('open');
+
   lenis.stop();
 }
 
 function closeSpecModal() {
   if (!specModal) return;
+
   setExplodedState(false);
+
   specModal.classList.remove('open');
   specBackdrop?.classList.remove('open');
+
   activeModalProductId = null;
-  if (!cartDrawer?.classList.contains('open')) {
+
+  if (
+    !cartDrawer?.classList.contains('open') &&
+    !settingsDrawer?.classList.contains('open')
+  ) {
     lenis.start();
   }
 }
 
-document.querySelector('#spec-close')?.addEventListener('click', closeSpecModal);
+document.querySelector('#spec-close')?.addEventListener(
+  'click',
+  closeSpecModal
+);
+
 specBackdrop?.addEventListener('click', closeSpecModal);
+
+// ==========================================
+// INITIAL CATALOGUE RENDER
+// ==========================================
+renderCatalog();
+
+// Load backend products after initial local catalogue render.
+loadProductsFromBackend();
 
 // ==========================================
 // 7. SETTINGS DRAWER CONTROLLER
@@ -1233,36 +1414,58 @@ const settingCompactInput = document.querySelector('#setting-compact');
 const settingGstInput = document.querySelector('#setting-gst');
 
 function syncSettingsInputs() {
-  if (settingMotionInput) settingMotionInput.checked = Boolean(rigforgeSettings.motion);
-  if (settingSkipIntroInput) settingSkipIntroInput.checked = Boolean(rigforgeSettings.skipIntro);
-  if (settingCompactInput) settingCompactInput.checked = Boolean(rigforgeSettings.compact);
-  if (settingGstInput) settingGstInput.checked = Boolean(rigforgeSettings.gst);
+  if (settingMotionInput) {
+    settingMotionInput.checked = Boolean(rigforgeSettings.motion);
+  }
+
+  if (settingSkipIntroInput) {
+    settingSkipIntroInput.checked = Boolean(rigforgeSettings.skipIntro);
+  }
+
+  if (settingCompactInput) {
+    settingCompactInput.checked = Boolean(rigforgeSettings.compact);
+  }
+
+  if (settingGstInput) {
+    settingGstInput.checked = Boolean(rigforgeSettings.gst);
+  }
 }
 
 function openSettingsDrawer() {
   if (!settingsDrawer) return;
+
   syncSettingsInputs();
+
   settingsDrawer.classList.add('open');
   settingsBackdrop?.classList.add('open');
+
   settingsToggle?.setAttribute('aria-expanded', 'true');
+
   lenis.stop();
 }
 
-const cartDrawer = document.querySelector('#cart-drawer');
-
 function closeSettingsDrawer() {
   if (!settingsDrawer) return;
+
   settingsDrawer.classList.remove('open');
   settingsBackdrop?.classList.remove('open');
+
   settingsToggle?.setAttribute('aria-expanded', 'false');
+
   const isCartOpen = Boolean(cartDrawer?.classList.contains('open'));
   const isSpecOpen = Boolean(specModal?.classList.contains('open'));
+
   if (!isCartOpen && !isSpecOpen) {
     lenis.start();
   }
 }
+
 function handleSettingToggle(key, checked) {
-  rigforgeSettings = { ...rigforgeSettings, [key]: Boolean(checked) };
+  rigforgeSettings = {
+    ...rigforgeSettings,
+    [key]: Boolean(checked),
+  };
+
   saveRigforgeSettings(rigforgeSettings);
   applyRigforgeSettings(rigforgeSettings);
 }
@@ -1275,36 +1478,442 @@ settingsBackdrop?.addEventListener('click', closeSettingsDrawer);
 settingMotionInput?.addEventListener('change', (e) =>
   handleSettingToggle('motion', e.target.checked)
 );
+
 settingSkipIntroInput?.addEventListener('change', (e) =>
   handleSettingToggle('skipIntro', e.target.checked)
 );
+
 settingCompactInput?.addEventListener('change', (e) =>
   handleSettingToggle('compact', e.target.checked)
 );
+
 settingGstInput?.addEventListener('change', (e) =>
   handleSettingToggle('gst', e.target.checked)
 );
 
 settingsReset?.addEventListener('click', () => {
   rigforgeSettings = { ...DEFAULT_RIGFORGE_SETTINGS };
+
   saveRigforgeSettings(rigforgeSettings);
   syncSettingsInputs();
   applyRigforgeSettings(rigforgeSettings);
 });
 
 syncSettingsInputs();
-renderCatalog();
 
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') {
-    if (settingsDrawer?.classList.contains('open')) {
-      closeSettingsDrawer();
-      return;
-    }
-    closeSpecModal();
-    if (cartDrawer?.classList.contains('open')) closeCart();
-    else if (productPage?.classList.contains('open')) closeProductPage();
+// ==========================================
+// 8. RIGFORGE CART — CORRECTED
+// ==========================================
+
+// IMPORTANT:
+// cart was already declared in Part 2.
+// Do not declare const cart again.
+
+// Declare cartDrawer only once.
+const cartDrawer = document.querySelector('#cart-drawer');
+
+const cartBackdrop = document.querySelector('#cart-backdrop');
+const cartItemsContainer = document.querySelector('#cart-items');
+
+const cartCloseButton = document.querySelector('#cart-close');
+const cartToggleButton = document.querySelector('#cart-toggle');
+const checkoutButton = document.querySelector('#checkout-btn');
+
+const cartCountElement = document.querySelector('#cart-count');
+const productPageCartCount = document.querySelector('#pp-cart-count');
+const drawerCountElement = document.querySelector('#drawer-count');
+
+const cartTotalElement = document.querySelector('#cart-total');
+const cartSavingsElement = document.querySelector('#cart-savings');
+
+// ==========================================
+// OPEN CART
+// ==========================================
+function openCart() {
+  if (!cartDrawer || !cartBackdrop) return;
+
+  renderCart();
+
+  cartDrawer.classList.add('open');
+  cartBackdrop.classList.add('open');
+
+  lenis.stop();
+}
+
+// ==========================================
+// CLOSE CART
+// ==========================================
+function closeCart() {
+  cartDrawer?.classList.remove('open');
+  cartBackdrop?.classList.remove('open');
+
+  const settingsOpen = Boolean(
+    settingsDrawer?.classList.contains('open')
+  );
+
+  const specOpen = Boolean(
+    specModal?.classList.contains('open')
+  );
+
+  if (!settingsOpen && !specOpen) {
+    lenis.start();
+  }
+}
+
+// ==========================================
+// ADD PRODUCT TO CART
+// ==========================================
+function addProductToCart(productId) {
+  const product = products.find((p) => p.id === productId);
+
+  if (!product) {
+    console.warn('[RIGFORGE] Product not found:', productId);
+    return;
+  }
+
+  const existing = cart.get(productId);
+
+  if (existing) {
+    existing.quantity += 1;
+  } else {
+    cart.set(productId, {
+      productId,
+      quantity: 1,
+    });
+  }
+
+  renderCart();
+}
+
+// ==========================================
+// CHANGE CART QUANTITY
+// ==========================================
+function changeCartQuantity(productId, change) {
+  const item = cart.get(productId);
+
+  if (!item) return;
+
+  item.quantity += change;
+
+  if (item.quantity <= 0) {
+    cart.delete(productId);
+  }
+
+  renderCart();
+}
+
+// ==========================================
+// REMOVE CART ITEM
+// ==========================================
+function removeCartItem(productId) {
+  cart.delete(productId);
+  renderCart();
+}
+
+// ==========================================
+// SAFE CART TEXT
+// ==========================================
+function escapeCartText(value) {
+  return String(value ?? '').replace(/[&<>"']/g, (character) => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;',
+  })[character]);
+}
+
+// ==========================================
+// RENDER CART
+// ==========================================
+function renderCart() {
+  if (!cartItemsContainer) return;
+
+  let totalQuantity = 0;
+  let subtotal = 0;
+  let originalTotal = 0;
+
+  const cartRows = [];
+
+  cart.forEach((item, productId) => {
+    const product = products.find((p) => p.id === productId);
+
+    if (!product) return;
+
+    const quantity = item.quantity;
+    const price = Number(product.price) || 0;
+    const mrp = Number(product.mrp) || price;
+
+    totalQuantity += quantity;
+    subtotal += price * quantity;
+    originalTotal += mrp * quantity;
+
+    cartRows.push(`
+      <div class="cart-row">
+
+        <div style="flex:1;min-width:0;">
+
+          <h4>${escapeCartText(product.name)}</h4>
+
+          <small>${formatINR(price)}</small>
+
+          <div class="qty-box">
+
+            <button
+              type="button"
+              data-cart-action="decrease"
+              data-id="${escapeCartText(productId)}"
+              aria-label="Decrease quantity">
+              −
+            </button>
+
+            <span>${quantity}</span>
+
+            <button
+              type="button"
+              data-cart-action="increase"
+              data-id="${escapeCartText(productId)}"
+              aria-label="Increase quantity">
+              +
+            </button>
+
+          </div>
+
+        </div>
+
+        <div style="text-align:right;">
+
+          <strong>${formatINR(price * quantity)}</strong>
+
+          <button
+            type="button"
+            data-cart-action="remove"
+            data-id="${escapeCartText(productId)}"
+            style="display:block;margin-top:8px;background:none;border:0;color:#f87171;cursor:pointer;">
+
+            Remove
+
+          </button>
+
+        </div>
+
+      </div>
+    `);
+  });
+
+  cartItemsContainer.innerHTML = cartRows.length
+    ? cartRows.join('')
+    : `
+      <p style="text-align:center;color:#aaa;padding:35px 10px;">
+        Your cart is empty. Add some gaming gear!
+      </p>
+    `;
+
+  const savings = Math.max(0, originalTotal - subtotal);
+
+  if (cartCountElement) {
+    cartCountElement.textContent = totalQuantity;
+  }
+
+  if (productPageCartCount) {
+    productPageCartCount.textContent = totalQuantity;
+  }
+
+  if (drawerCountElement) {
+    drawerCountElement.textContent = totalQuantity;
+  }
+
+  if (cartTotalElement) {
+    cartTotalElement.textContent = formatINR(subtotal);
+  }
+
+  if (cartSavingsElement) {
+    cartSavingsElement.textContent = formatINR(savings);
+  }
+}
+
+// ==========================================
+// CART EVENT LISTENERS
+// ==========================================
+cartToggleButton?.addEventListener('click', openCart);
+
+cartCloseButton?.addEventListener('click', closeCart);
+
+cartBackdrop?.addEventListener('click', closeCart);
+
+// ==========================================
+// CART QUANTITY AND REMOVE EVENTS
+// ==========================================
+cartItemsContainer?.addEventListener('click', (event) => {
+  const button = event.target.closest('[data-cart-action]');
+
+  if (!button) return;
+
+  const productId = button.dataset.id;
+  const action = button.dataset.cartAction;
+
+  if (action === 'increase') {
+    changeCartQuantity(productId, 1);
+  } else if (action === 'decrease') {
+    changeCartQuantity(productId, -1);
+  } else if (action === 'remove') {
+    removeCartItem(productId);
   }
 });
 
-// Cart Drawer & Transaction Log
+// ==========================================
+// CHECKOUT PLACEHOLDER
+// ==========================================
+// Payment integration is not yet configured.
+// This does not create or charge a real order.
+checkoutButton?.addEventListener('click', () => {
+  if (cart.size === 0) {
+    alert('Your cart is empty. Add a product before placing an order.');
+    return;
+  }
+
+  alert(
+    'Your cart is ready. Online payment and order placement will be enabled after checkout integration is configured.'
+  );
+});
+
+// Initial cart display
+renderCart();
+
+// ==========================================
+// 9. KEYBOARD CONTROLS
+// ==========================================
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+
+  if (settingsDrawer?.classList.contains('open')) {
+    closeSettingsDrawer();
+    return;
+  }
+
+  if (specModal?.classList.contains('open')) {
+    closeSpecModal();
+    return;
+  }
+
+  if (cartDrawer?.classList.contains('open')) {
+    closeCart();
+    return;
+  }
+
+  if (productPage?.classList.contains('open')) {
+    closeProductPage();
+  }
+});
+
+// ==========================================
+// 10. RIGFORGE AI CHAT — SNSiHub WEBHOOK
+// ==========================================
+(() => {
+  const webhookUrl =
+    'https://api.agents.snsihub.ai/webhook/7cd11238-f493-466f-b8fe-4ae8dc75849c';
+
+  const toggle = document.getElementById('rf-ai-toggle');
+  const panel = document.getElementById('rf-ai-panel');
+  const close = document.getElementById('rf-ai-close');
+
+  const form = document.getElementById('rf-ai-form');
+  const input = document.getElementById('rf-ai-input');
+  const messages = document.getElementById('rf-ai-messages');
+
+  if (!toggle || !panel || !close || !form || !input || !messages) {
+    return;
+  }
+
+  toggle.addEventListener('click', () => {
+    panel.hidden = !panel.hidden;
+
+    if (!panel.hidden) {
+      input.focus();
+    }
+  });
+
+  close.addEventListener('click', () => {
+    panel.hidden = true;
+  });
+
+  function addMessage(text, sender) {
+    const message = document.createElement('div');
+
+    message.className =
+      `rf-ai-message ${sender === 'user' ? 'rf-ai-user' : 'rf-ai-bot'}`;
+
+    message.textContent = text;
+
+    messages.appendChild(message);
+    messages.scrollTop = messages.scrollHeight;
+
+    return message;
+  }
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+
+    const userMessage = input.value.trim();
+
+    if (!userMessage) return;
+
+    addMessage(userMessage, 'user');
+
+    input.value = '';
+
+    const loadingMessage = addMessage('Thinking...', 'bot');
+
+    const sendButton = form.querySelector('button[type="submit"]');
+
+    if (sendButton) {
+      sendButton.disabled = true;
+    }
+
+    try {
+      const response = await fetch(webhookUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          message: userMessage,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error(`Request failed (${response.status})`);
+      }
+
+      const data = await response.json();
+
+      const fullRawText = Array.isArray(data?.rawResponse?.parts)
+        ? data.rawResponse.parts
+            .map((part) => part?.text || '')
+            .join('')
+        : '';
+
+      const reply =
+        fullRawText ||
+        data?.output ||
+        data?.response ||
+        data?.text ||
+        'I received your message, but no reply was returned.';
+
+      loadingMessage.textContent = reply;
+
+    } catch (error) {
+      loadingMessage.textContent =
+        'Sorry, I could not connect right now. Please try again.';
+
+      console.error('[RIGFORGE] AI error:', error);
+
+    } finally {
+      if (sendButton) {
+        sendButton.disabled = false;
+      }
+
+      messages.scrollTop = messages.scrollHeight;
+    }
+  });
+})();
